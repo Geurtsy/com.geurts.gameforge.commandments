@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.documentation",
-  "packageVersion": "0.16.1",
-  "previousVersion": "0.16.0",
+  "packageVersion": "0.16.2",
+  "previousVersion": "0.16.1",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "Documentation~/GodToolRequirements.md",
@@ -13,7 +13,8 @@
     "Documentation~/AuthoringValidation.md",
     "Documentation~/CompatibilityValidation.md",
     "Documentation~/EmbeddedToolsValidation.md",
-    "Documentation~/StartupOfflineValidation.md"
+    "Documentation~/StartupOfflineValidation.md",
+    "Documentation~/History/AIUsabilityValidation-0.16.1.json"
   ],
   "examples": [
     {
