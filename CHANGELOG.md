@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.2
+
+- Bind release evidence to the exact Git-resolved adapter and its executable checks on Unity 6000.6.10f1.
+- Preserve the dependency-free, passive Editor adapter and its God-owned handoff.
+
 ## 0.16.1 - 2026-11-11
 
 - Include Unity-generated instruction metadata so immutable Git imports do not skip AGENTS.md.

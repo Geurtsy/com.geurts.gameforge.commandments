@@ -4,6 +4,10 @@ Set-StrictMode -Version Latest
 $RepositoryRoot = [IO.Path]::GetFullPath($RepositoryRoot)
 function Read-Json([string]$Relative) { return [IO.File]::ReadAllText((Join-Path $RepositoryRoot $Relative)) | ConvertFrom-Json }
 function Require([bool]$Condition, [string]$Message) { if (-not $Condition) { throw $Message } }
+function Get-StableUnityVersion([string]$Value) {
+    Require ($Value -match '^(?<build>\d+\.\d+\.\d+)f(?<release>\d+)$') "Invalid final Unity Editor version: $Value"
+    return [version]("$($Matches.build).$($Matches.release)")
+}
 function Resolve-Owned([string]$Relative) {
     Require (-not [IO.Path]::IsPathRooted($Relative) -and $Relative -notmatch '(^|[\\/])\.\.([\\/]|$)') "Unsafe release path: $Relative"
     $path = [IO.Path]::GetFullPath((Join-Path $RepositoryRoot $Relative))
@@ -103,20 +107,37 @@ foreach ($example in $documents.examples) {
     }
     Require $found "Supported example is absent from current guides: $($example.source)"
 }
-# Hash exactly the C# implementation, tests and supported examples; evidence/docs-only commits do not invalidate a tested source snapshot.
-$sourceFiles = @(Get-ChildItem -LiteralPath $RepositoryRoot -Recurse -File -Filter '*.cs' | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' } | Sort-Object { $_.FullName.Substring($RepositoryRoot.Length).Replace('\','/') })
-$entries = foreach ($file in $sourceFiles) {
-    $relative = $file.FullName.Substring($RepositoryRoot.Length + 1).Replace('\','/')
-    $content = [IO.File]::ReadAllText($file.FullName).Replace("`r`n", "`n").Replace("`r", "`n")
-    $contentSha = [Security.Cryptography.SHA256]::Create()
-    try { $hash = [BitConverter]::ToString($contentSha.ComputeHash([Text.Encoding]::UTF8.GetBytes($content))).Replace('-','').ToLowerInvariant() } finally { $contentSha.Dispose() }
-    "$relative`:$hash"
-}
-$sha = [Security.Cryptography.SHA256]::Create()
-try { $fingerprint = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($entries -join "`n")))).Replace('-','').ToLowerInvariant() } finally { $sha.Dispose() }
+# Check ordinary Git identity and recorded semantic results for the tested Editor configurations.
 if ($RequireUnityEvidence) {
     $evidence = Read-Json 'Documentation~/AIUsabilityValidation.json'
-    Require ($evidence.packageVersion -eq $package.version -and $evidence.sourceFingerprint -eq $fingerprint -and $evidence.unityVersion -eq '6000.6.3f1') 'Unity evidence does not match the current source/version.'
-    Require ($evidence.failed -eq 0 -and $evidence.passed -gt 0 -and $evidence.examplesCompiled) 'Unity validation/examples did not pass.'
+    $minimumUnity = Get-StableUnityVersion "$($package.unity).$($package.unityRelease)"
+    $testedUnity = Get-StableUnityVersion $evidence.unityVersion
+    Require ($evidence.packageId -ceq $package.name -and $evidence.packageVersion -ceq $package.version -and
+        $testedUnity -ge $minimumUnity -and $capability.validation.unityVersion -ceq $evidence.unityVersion) 'Unity evidence does not match the current adapter release or supported Editor baseline.'
+    $commit = $evidence.testedSourceCommit
+    Require ($commit -cmatch '^[0-9a-f]{40}$') 'Unity evidence must identify an exact Git candidate.'
+    & git -C $RepositoryRoot merge-base --is-ancestor $commit HEAD
+    Require ($LASTEXITCODE -eq 0) 'The tested source commit must be present in the candidate Git history.'
+    & git -C $RepositoryRoot diff --quiet $commit -- package.json Editor Tests Tools~/Examples
+    Require ($LASTEXITCODE -eq 0) 'The adapter source or executable example differs from the Unity-tested Git candidate.'
+    foreach ($scenario in @('standalone_adapter', 'with_god_owner')) {
+        $records = @($evidence.scenarios | Where-Object { $_.id -ceq $scenario })
+        Require ($records.Count -eq 1) "Missing isolated adapter validation: $scenario"
+        $result = $records[0]
+        $source = $result.adapter
+        Require ($source.packageId -ceq $package.name -and $source.version -ceq $package.version -and
+            $source.source -ceq 'git' -and $source.commit -ceq $commit -and
+            $source.gitUrl -ceq "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#$commit") "The adapter did not resolve from its exact Git candidate: $scenario"
+        Require ($result.godPresent -eq ($scenario -eq 'with_god_owner') -and
+            $result.passed -gt 0 -and $result.failed -eq 0 -and $result.skipped -eq 0 -and $result.exampleCompiled) "Unity adapter tests and example did not pass: $scenario"
+        $compiler = $result.compiler
+        Require ($compiler.diagnosticPolicyVersion -ceq 'native-default-diagnostics-v1' -and
+            $compiler.testedSourceCommit -ceq $commit -and $compiler.unityVersion -ceq $evidence.unityVersion -and
+            $compiler.diagnostics -eq 0 -and $compiler.inputsUnchanged) "Default compiler diagnostics are missing or do not match source: $scenario"
+        Require (@($compiler.assemblies | Where-Object { $_.diagnostics -ne 0 -or $_.sourceCount -lt 1 }).Count -eq 0) "Compiler assembly result is invalid: $scenario"
+        foreach ($assembly in @('Geurts.GameForge.Documentation.Editor', 'Geurts.GameForge.Documentation.Editor.Tests')) {
+            Require (@($compiler.assemblies | Where-Object { $_.assembly -ceq $assembly }).Count -eq 1) "Missing compiler assembly result: $scenario / $assembly"
+        }
+    }
 }
-[pscustomobject]@{ Package=$package.name; Version=$package.version; SourceFingerprint=$fingerprint; CurrentGuides=$current.Count; Operations=@($capability.operations).Count; UnityEvidenceRequired=[bool]$RequireUnityEvidence } | ConvertTo-Json -Compress
+[pscustomobject]@{ Package=$package.name; Version=$package.version; CurrentGuides=$current.Count; Operations=@($capability.operations).Count; UnityEvidenceRequired=[bool]$RequireUnityEvidence } | ConvertTo-Json -Compress
