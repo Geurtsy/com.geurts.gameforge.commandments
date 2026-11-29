@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.3
+
+- Reuse successfully resolved God API types in the Editor domain and preserve absent-owner fallback behavior.
+- Complete XML summaries for the adapter and clarify God’s schema-4 update and root-guide preservation in Help.
+
 ## 0.16.2
 
 - Bind release evidence to the exact Git-resolved adapter and its executable checks on Unity 6000.6.10f1.

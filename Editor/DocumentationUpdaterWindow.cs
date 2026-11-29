@@ -6,8 +6,10 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace Geurts.GameForge.Documentation
 {
+    /// <summary>Provides a restored legacy window with the status and action for handing off to God.</summary>
     internal sealed class DocumentationUpdaterWindow : EditorWindow
     {
+        /// <summary>Rebuilds the handoff notice and enables the owner action when God is available.</summary>
         private void CreateGUI()
         {
             titleContent = new GUIContent("Commandments moved to God");

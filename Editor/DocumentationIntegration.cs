@@ -79,15 +79,42 @@ namespace Geurts.GameForge.Documentation
             return GodForwarder.Content == null ? new UnavailableOwnerGuard() :
                 (IDisposable)GodForwarder.Invoke(false, "RegisterOperationGuard", unavailableReason);
         }
-        private sealed class UnavailableOwnerGuard : IDisposable { public void Dispose() { } }
+        /// <summary>Represents a guard registration when no supported God service is present.</summary>
+        private sealed class UnavailableOwnerGuard : IDisposable
+        {
+            /// <summary>Completes the caller's guard lifetime without releasing a service registration.</summary>
+            public void Dispose() { }
+        }
     }
 
+    /// <summary>Forwards legacy Editor calls to the optional public God service and setup APIs.</summary>
     internal static class GodForwarder
     {
+        private static Type _content;
+        private static Type _setup;
+
         internal const string MissingMessage = "Commandments has moved into Game Forge God. Install or update God to 0.29.0 or newer. Local Commandments remain readable without God.";
-        internal static Type Content => Type.GetType("Geurts.GameForge.God.Editor.CommandmentsIntegration, Geurts.GameForge.God.Editor", false);
-        private static Type Setup => Type.GetType("Geurts.GameForge.God.Editor.CommandmentsSetupIntegration, Geurts.GameForge.God.Editor", false);
-        internal static T Read<T>(string name, T fallback) => Content == null ? fallback : (T)Content.GetProperty(name).GetValue(null);
+        // Reuse resolved types within the Editor domain while allowing a later lookup after a miss.
+        internal static Type Content => _content ??= Type.GetType("Geurts.GameForge.God.Editor.CommandmentsIntegration, Geurts.GameForge.God.Editor", false);
+        private static Type Setup => _setup ??= Type.GetType("Geurts.GameForge.God.Editor.CommandmentsSetupIntegration, Geurts.GameForge.God.Editor", false);
+
+        /// <summary>Reads the current value of a public God service property when the owner is available.</summary>
+        /// <typeparam name="T">The property's expected value type.</typeparam>
+        /// <param name="name">The public static property name.</param>
+        /// <param name="fallback">The value to return when the God service is absent.</param>
+        /// <returns>The current property value or the absent-owner fallback.</returns>
+        internal static T Read<T>(string name, T fallback)
+        {
+            Type owner = Content;
+            return owner == null ? fallback : (T)owner.GetProperty(name).GetValue(null);
+        }
+
+        /// <summary>Invokes the selected public God API and propagates any exception thrown by the owner.</summary>
+        /// <param name="setup">Whether to select the setup API instead of the content service.</param>
+        /// <param name="name">The public static method name.</param>
+        /// <param name="args">The arguments to pass to the God method.</param>
+        /// <returns>The God method's result, or null for a void method.</returns>
+        /// <exception cref="InvalidOperationException">The requested owner or method is unavailable.</exception>
         internal static object Invoke(bool setup, string name, params object[] args)
         {
             Type type = setup ? Setup : Content;
@@ -133,7 +160,7 @@ namespace Geurts.GameForge.Commandments
         /// <summary>Explicitly checks metadata through the shared controller.</summary>
         /// <returns>The existing controller metadata check.</returns>
         public static System.Threading.Tasks.Task CheckForUpdatesAsync() => Documentation.DocumentationIntegration.CheckForUpdatesAsync();
-        /// <summary>Shows the schema-3 cancel-default confirmation before acquisition.</summary>
+        /// <summary>Shows the God service's cancel-default confirmation before acquisition.</summary>
         public static void UpdateCommandments() => Documentation.DocumentationIntegration.UpdateDocumentation();
         /// <summary>Compatibility method used by supported legacy host integrations; still shows the new confirmation.</summary>
         public static void UpdateDocumentation() => UpdateCommandments();
