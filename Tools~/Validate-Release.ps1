@@ -128,8 +128,21 @@ if ($RequireUnityEvidence) {
         Require ($source.packageId -ceq $package.name -and $source.version -ceq $package.version -and
             $source.source -ceq 'git' -and $source.commit -ceq $commit -and
             $source.gitUrl -ceq "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#$commit") "The adapter did not resolve from its exact Git candidate: $scenario"
-        Require ($result.godPresent -eq ($scenario -eq 'with_god_owner') -and
-            $result.passed -gt 0 -and $result.failed -eq 0 -and $result.skipped -eq 0 -and $result.exampleCompiled) "Unity adapter tests and example did not pass: $scenario"
+        $withGod = $scenario -ceq 'with_god_owner'
+        Require ($result.godPresent -eq $withGod -and ($null -ne $result.god) -eq $withGod -and
+            $result.failed -eq 0 -and $result.skipped -eq 0 -and $result.exampleCompiled) "Unity adapter tests and example did not pass: $scenario"
+        if ($withGod) {
+            $god = $result.god
+            Require ($god.packageId -ceq 'com.geurts.gameforge.god' -and $god.source -ceq 'git' -and
+                $god.commit -cmatch '^[0-9a-f]{40}$' -and $god.gitUrl -ceq "https://github.com/Geurtsy/com.geurts.gameforge.god.git#$($god.commit)") 'The God handoff must use an exact God Git source.'
+        }
+        $passedTests = @($result.passedTests)
+        Require ($passedTests.Count -eq $result.passed) "Adapter test results are incomplete: $scenario"
+        foreach ($test in @('AdapterHasNoMenuRegistrationsOrAutomaticInitializersOrUpdater',
+                'BothPublicNamespacesShareTheGodOwnerOrTheSameMissingOwnerExplanation', 'LegacyConsentNeverInvokesItsCallback',
+                'RestoredHandoffReconstructionRetainsOneStatusAndReachableOwnerAction')) {
+            Require ("Geurts.GameForge.Documentation.Tests.CompatibilityTests.$test" -cin $passedTests) "Adapter test did not run: $scenario / $test"
+        }
         $compiler = $result.compiler
         Require ($compiler.diagnosticPolicyVersion -ceq 'native-default-diagnostics-v1' -and
             $compiler.testedSourceCommit -ceq $commit -and $compiler.unityVersion -ceq $evidence.unityVersion -and
