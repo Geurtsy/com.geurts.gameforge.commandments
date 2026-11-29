@@ -2,7 +2,7 @@
 
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
-Version **0.16.3**, Windows Unity **6000.6.3f1**. This package is now a passive Editor API adapter for existing Companion installations. God **0.29.0** owns viewing, acquisition, version checks, confirmed updates and status. Fresh installations need God only.
+Version **0.16.3**, Windows Unity **6000.6.3f1**. This package is now a passive Editor API adapter for existing Companion installations. God **0.29.0** owns viewing, acquisition, version checks, confirmed updates and status. For fresh installations, use God with its own prerequisites.
 
 Update this package and God through their immutable Git releases, in either order. With older God the adapter reports the missing supported owner. New God blocks competing content work while an old Companion implementation remains installed. Package updates alone never acquire content or change saved module preferences, schema-3 consent, managed AI routes, AGENTS.md or game design.
 
@@ -12,7 +12,7 @@ The existing UPM ID `com.geurts.gameforge.documentation`, Editor assembly `Geurt
 
 For ordinary use, open **Tools > Geurts Game Forge > Commandments** or **View Commandments** inside God. A restored legacy adapter window opens the same God view when the supported owner is installed. When the window reports an unavailable owner, install or update God with its licensed prerequisites. Local Commandments Markdown is readable while God is unavailable.
 
-Use the manual **Update Geurts Game Forge Commandments** action only when you intend to replace local content. The schema-4 confirmation lists five targets: the documentation folder, three Copilot files, and the managed block in root AGENTS.md. Preserve wanted edits to the four complete replacement targets outside them before confirming. The schema-4 action preserves instructions outside the managed block in root AGENTS.md and every unlisted path. Consult the [God-owned confirmation contract](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/v0.81.36/GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md#5-explicit-in-editor-update) for target and consent details.
+Use the manual **Update Geurts Game Forge Commandments** action only when you intend to replace local content. God's cancel-default schema-4 confirmation lists the documentation folder, three Copilot files and the managed block in root AGENTS.md. Save any edits you want to keep from the four complete replacement targets before confirming. The schema-4 action preserves instructions outside the managed block in root AGENTS.md and every unlisted path. Consult the [God-owned confirmation contract](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/v0.81.36/GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md#5-explicit-in-editor-update) for target and consent details.
 
 Custom Editor assemblies can keep this adapter while migrating to `Geurts.GameForge.God.Editor.CommandmentsIntegration` and `CommandmentsSetupIntegration`, in God's Editor assembly. Remove the adapter through UPM only after those references migrate. Its reflection forwarding introduces no God/vendor compile dependency and reports unavailable operations when God is absent. Never reference either Editor API from runtime assemblies.
 
