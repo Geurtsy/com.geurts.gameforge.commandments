@@ -8,7 +8,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Verify committed Unity metadata
-        uses: Geurtsy/GeurtsGameForge_Commandments/Tools/GitHub/ValidateBrickMetadata@faeae27bb76d1a9b8678572eadb1fa8b7c93b70e
+        uses: Geurtsy/GeurtsGameForge_Commandments/Tools/GitHub/ValidateBrickMetadata@924ea718601ff083b4b485de970ba7f75711a99b
       - name: Verify current guides, capabilities and matching Unity evidence
         shell: pwsh
         run: '& ./Tools~/Validate-Release.ps1 -RequireUnityEvidence'
