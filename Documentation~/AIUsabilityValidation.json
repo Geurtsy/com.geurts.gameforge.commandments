@@ -1,20 +1,20 @@
 {
   "packageId": "com.geurts.gameforge.documentation",
-  "packageVersion": "0.16.3",
-  "testedSourceCommit": "e037d8cea742057758c7968449827d61d79ff673",
+  "packageVersion": "0.16.4",
+  "testedSourceCommit": "2bcc05be019aa89970540a0fc3a20a73f44e1766",
   "unityVersion": "6000.6.10f1",
-  "commandmentsVersion": "0.81.36",
-  "commandmentsCommit": "f0f613a10d9c4d237f3232ebefd5957bc92bf798",
+  "commandmentsVersion": "0.81.158",
+  "commandmentsCommit": "78b47194bba43f11623b64bc871fdf44d1d91f04",
   "scope": "Windows batch-mode Editor. Each scenario resolves the pushed candidate through Unity Package Manager, executes the four owner tests and compiles the actual supported example with default diagnostics. The God scenario uses locally licensed Odin Inspector and Quantum Console and three locally prepared Unity packages.",
   "scenarios": [
     {
       "id": "standalone_adapter",
       "adapter": {
         "packageId": "com.geurts.gameforge.documentation",
-        "version": "0.16.3",
+        "version": "0.16.4",
         "source": "git",
-        "commit": "e037d8cea742057758c7968449827d61d79ff673",
-        "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#e037d8cea742057758c7968449827d61d79ff673"
+        "commit": "2bcc05be019aa89970540a0fc3a20a73f44e1766",
+        "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#2bcc05be019aa89970540a0fc3a20a73f44e1766"
       },
       "godPresent": false,
       "god": null,
@@ -34,7 +34,7 @@
         "profile": "Windows batch-mode Editor test fixture",
         "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
         "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-        "testedSourceCommit": "e037d8cea742057758c7968449827d61d79ff673",
+        "testedSourceCommit": "2bcc05be019aa89970540a0fc3a20a73f44e1766",
         "diagnostics": 0,
         "inputsUnchanged": true,
         "verifiedInputCount": 711,
@@ -87,10 +87,10 @@
       "id": "with_god_owner",
       "adapter": {
         "packageId": "com.geurts.gameforge.documentation",
-        "version": "0.16.3",
+        "version": "0.16.4",
         "source": "git",
-        "commit": "e037d8cea742057758c7968449827d61d79ff673",
-        "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#e037d8cea742057758c7968449827d61d79ff673"
+        "commit": "2bcc05be019aa89970540a0fc3a20a73f44e1766",
+        "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#2bcc05be019aa89970540a0fc3a20a73f44e1766"
       },
       "godPresent": true,
       "god": {
@@ -124,7 +124,7 @@
         "profile": "Windows batch-mode Editor test fixture",
         "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
         "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-        "testedSourceCommit": "e037d8cea742057758c7968449827d61d79ff673",
+        "testedSourceCommit": "2bcc05be019aa89970540a0fc3a20a73f44e1766",
         "diagnostics": 0,
         "inputsUnchanged": true,
         "verifiedInputCount": 1788,
@@ -365,48 +365,5 @@
   "unverified": [
     "Physical input and interactive desktop acceptance.",
     "No consumer or installation workflow was exercised."
-  ],
-  "legacyStatusRead": {
-    "baselineSourceCommit": "f4e6b5000883a38d67bd8e6277436981b90d5752",
-    "iterationsPerSample": 512,
-    "parityChecks": 32,
-    "positiveControlEvents": 1,
-    "released": [
-      9728,
-      9728
-    ],
-    "candidate": [
-      9728,
-      9728
-    ],
-    "timingReadsPerSample": 16384,
-    "releasedNanosecondsPerRead": [
-      30920.98388671875,
-      30387.127685546875,
-      33516.705322265625,
-      32161.87744140625,
-      31781.57958984375,
-      27263.604736328125,
-      27141.4306640625
-    ],
-    "candidateNanosecondsPerRead": [
-      16128.6376953125,
-      16517.608642578125,
-      16314.208984375,
-      16111.688232421875,
-      15150.30517578125,
-      16217.24853515625,
-      14201.556396484375
-    ],
-    "releasedMedianNanosecondsPerRead": 30920.98388671875,
-    "candidateMedianNanosecondsPerRead": 16128.6376953125,
-    "scope": "Windows Unity 6000.6.10f1 batch-mode Editor. Compare the exact 0.16.2 GodForwarder.Content and Read bodies with the Git-resolved candidate public StatusMessage getter in the same God 0.48.6 fixture. Warm both paths, compare live status text, count current-thread GC.Alloc events, then time seven interleaved Stopwatch samples per path with the recorder stopped. This measurement covers the legacy status getter only."
-  },
-  "xmlDocumentation": {
-    "filesScanned": 6,
-    "includesSupportedExample": true,
-    "syntaxErrors": 0,
-    "missingClassMethodOrConstructorSummaries": 0,
-    "closedExistingGaps": 7
-  }
+  ]
 }
