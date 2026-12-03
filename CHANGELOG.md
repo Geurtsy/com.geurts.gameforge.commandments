@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.4
+
+- Run the shared committed Unity metadata check in the existing release job.
+- Requalify the exact Git package on Unity 6000.6.10f1, with and without God.
+
 ## 0.16.3
 
 - Reuse successfully resolved God API types in the Editor domain and preserve absent-owner fallback behavior.
